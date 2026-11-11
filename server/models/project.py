@@ -9,13 +9,19 @@ class Project(Base):
     __tablename__ = "projects"
 
     id = Column(Integer, primary_key=True, index=True)
-    title = Column(String(150), nullable=False)
-    slug = Column(String(180), unique=True, nullable=False)
-    description = Column(Text, nullable=False)
 
+    slug = Column(String(180), unique=True, nullable=False)
     image_url = Column(String(500), nullable=True)
     github_url = Column(String(500), nullable=True)
     demo_url = Column(String(500), nullable=True)
+
+    # Polski
+    title_pl = Column(String(150), nullable=False)
+    description_pl = Column(Text, nullable=False)
+
+    # Angielski
+    title_en = Column(String(150), nullable=True)
+    description_en = Column(Text, nullable=True)
 
     is_published = Column(Boolean,default=False, server_default="false", nullable=False)
 

@@ -5,3 +5,4 @@ psycopg[binary]
 alembic
 argon2-cffi
 pydantic
+email-validator

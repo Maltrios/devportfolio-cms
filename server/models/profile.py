@@ -7,13 +7,20 @@ class Profile(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     full_name = Column(String(150), nullable=False)
-    headline = Column(String(255), nullable=True)
-    bio = Column(Text, nullable=True)
+
     location = Column(String(150), nullable=True)
     email = Column(String(255), nullable=True)
     phone = Column(String(50), nullable=True)
     avatar_url = Column(String(500), nullable=True)
     cv_url = Column(String(500), nullable=True)
+
+    # Polski
+    headline_pl = Column(String(255), nullable=True)
+    bio_pl = Column(Text, nullable=True)
+
+    # Angielski
+    headline_en = Column(String(255), nullable=True)
+    bio_en = Column(Text, nullable=True)
 
     updated_at = Column(
         DateTime(timezone=True),

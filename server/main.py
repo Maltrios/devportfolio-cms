@@ -3,6 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 from routers.admin.auth import router as admin_auth_router
+from routers.admin.profile import router as admin_profile_router
 
 from database import engine
 
@@ -13,6 +14,7 @@ app = FastAPI(
 )
 
 app.include_router(admin_auth_router)
+app.include_router(admin_profile_router)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://localhost:5173"],

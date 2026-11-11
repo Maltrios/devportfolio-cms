@@ -3,7 +3,6 @@ from sqlalchemy import engine_from_config
 from sqlalchemy import pool
 from database import Base
 from alembic import context
-
 from models import (
     AdminUser,
     AdminSession,
