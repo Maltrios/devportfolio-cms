@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 
 from database import get_db
 from models.admin import AdminUser, AdminSession
-from schemas.auth import LoginRequest
+from schemas.auth import LoginRequest, AdminResponse
 from services.security import verify_password
 from services.sessions import create_session_token, hash_session_token
 from dependencies.auth import get_current_admin
@@ -42,6 +42,10 @@ def login(
 
     token = create_session_token()
 
+    db.query(AdminSession).filter(
+        AdminSession.expires_at < datetime.now(timezone.utc)
+    ).delete(synchronize_session=False)
+
     session = AdminSession(
         admin_user_id=admin.id,
         token_hash=hash_session_token(token),
@@ -76,15 +80,9 @@ def login(
     }
 
 
-@router.get("/me")
-def get_me(
-    admin: AdminUser = Depends(get_current_admin)
-):
-    return {
-        "id": admin.id,
-        "username": admin.username,
-        "email": admin.email
-    }
+@router.get("/me", response_model=AdminResponse)
+def get_me(admin: AdminUser = Depends(get_current_admin)):
+    return admin
 
 
 @router.post("/logout")

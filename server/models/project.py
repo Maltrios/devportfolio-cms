@@ -12,6 +12,10 @@ class Project(Base):
 
     slug = Column(String(180), unique=True, nullable=False)
     image_url = Column(String(500), nullable=True)
+    image_filename = Column(String(255), nullable=True)
+    image_width = Column(Integer, nullable=True)
+    image_height = Column(Integer, nullable=True)
+    image_size = Column(Integer, nullable=True)
     github_url = Column(String(500), nullable=True)
     demo_url = Column(String(500), nullable=True)
 
@@ -31,3 +35,6 @@ class Project(Base):
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
 
     skills = relationship("Skill", secondary=project_technologies, back_populates="projects")
+    @property
+    def technologies(self) -> list[str]:
+            return [skill.name for skill in self.skills]

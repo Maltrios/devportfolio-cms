@@ -1,9 +1,20 @@
+import os
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
+from fastapi.responses import JSONResponse
+
 from routers.admin.auth import router as admin_auth_router
 from routers.admin.profile import router as admin_profile_router
+from routers.admin.projects import router as admin_projects_router
+from routers.admin.certificates import router as admin_certificates_router
+from routers.admin.experiences import router as admin_experiences_router
+
+from fastapi.staticfiles import StaticFiles
+from routers.admin.project_thumbnails import router as admin_project_thumbnails_router
+from services.uploads import UPLOAD_DIR
 
 from database import engine
 
@@ -13,16 +24,22 @@ app = FastAPI(
     version="1.0.0"
 )
 
+origins = os.getenv("CORS_ORIGINS", "http://localhost:5173").split(",")
+
 app.include_router(admin_auth_router)
 app.include_router(admin_profile_router)
+app.include_router(admin_projects_router)
+app.include_router(admin_project_thumbnails_router)
+app.include_router(admin_certificates_router)
+app.include_router(admin_experiences_router)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173"],
+    allow_origins=origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
-
+app.mount("/uploads", StaticFiles(directory=UPLOAD_DIR), name="uploads")
 
 @app.get("/")
 def root():
@@ -49,7 +66,7 @@ def database_health():
         }
 
     except SQLAlchemyError:
-        return {
-            "database": "disconnected",
-            "status": "error"
-        }
+        return JSONResponse(status_code=503, content={
+                "database": "disconnected",
+                "status": "error"
+            })

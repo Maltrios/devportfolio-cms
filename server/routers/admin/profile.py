@@ -19,7 +19,7 @@ router = APIRouter(
 )
 
 
-@router.get("/", response_model=ProfileResponse)
+@router.get("", response_model=ProfileResponse)
 def get_profile(
     admin: AdminUser = Depends(get_current_admin),
     db: Session = Depends(get_db)
@@ -35,7 +35,7 @@ def get_profile(
     return profile
 
 
-@router.post("/", response_model=ProfileResponse, status_code=201)
+@router.post("", response_model=ProfileResponse, status_code=201)
 def create_profile(
     data: ProfileCreate,
     admin: AdminUser = Depends(get_current_admin),
@@ -58,7 +58,7 @@ def create_profile(
     return profile
 
 
-@router.put("/", response_model=ProfileResponse)
+@router.put("", response_model=ProfileResponse)
 def update_profile(
     data: ProfileUpdate,
     admin: AdminUser = Depends(get_current_admin),

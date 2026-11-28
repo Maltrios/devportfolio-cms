@@ -6,3 +6,5 @@ alembic
 argon2-cffi
 pydantic
 email-validator
+Pillow
+python-multipart
