@@ -29,3 +29,8 @@ def verify_password(
         InvalidHashError
     ):
         return False
+
+_DUMMY_HASH = password_hasher.hash("hasło-nieistniejącego-konta")
+
+def burn_password_check(plain_password: str) -> None:
+    verify_password(plain_password, _DUMMY_HASH)

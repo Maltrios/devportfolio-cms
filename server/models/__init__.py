@@ -6,5 +6,6 @@ from models.skill import Skill
 from models.certificate import Certificate
 from models.experience import Experience
 from models.activity_log import ActivityLog
+from models.login_attempt import LoginAttempt
 
 from models.associations import project_technologies

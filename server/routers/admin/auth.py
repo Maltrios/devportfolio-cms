@@ -1,5 +1,6 @@
 import os
 from datetime import datetime, timedelta, timezone
+from math import ceil
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from sqlalchemy.orm import Session
@@ -7,7 +8,13 @@ from sqlalchemy.orm import Session
 from database import get_db
 from models.admin import AdminUser, AdminSession
 from schemas.auth import LoginRequest, AdminResponse
-from services.security import verify_password
+from services.login_throttle import (
+    clear_failures,
+    record_failure,
+    seconds_until_allowed,
+)
+from services.security import burn_password_check, verify_password
+
 from services.sessions import create_session_token, hash_session_token
 from dependencies.auth import get_current_admin
 
@@ -23,23 +30,44 @@ SESSION_DURATION_DAYS = 7
 @router.post("/login")
 def login(
     data: LoginRequest,
+    request: Request,
     response: Response,
     db: Session = Depends(get_db)
 ):
+    ip = request.client.host if request.client else "unknown"
+
+    retry_after = seconds_until_allowed(db, ip, data.username)
+
+    if retry_after:
+        raise HTTPException(
+            status_code=429,
+            detail=(
+                "Zbyt wiele nieudanych prób logowania. "
+                f"Spróbuj ponownie za {ceil(retry_after / 60)} min."
+            ),
+            headers={"Retry-After": str(retry_after)}
+        )
+
     admin = db.query(AdminUser).filter(
         (AdminUser.username == data.username) |
         (AdminUser.email == data.username.lower())
     ).first()
 
-    if not admin or not verify_password(
-        data.password,
-        admin.password_hash
-    ):
+
+    if admin:
+        password_ok = verify_password(data.password, admin.password_hash)
+    else:
+        burn_password_check(data.password)
+        password_ok = False
+
+    if not password_ok:
+        record_failure(db, ip, data.username)
         raise HTTPException(
             status_code=401,
             detail="Nieprawidłowy login lub hasło."
         )
 
+    clear_failures(db, ip, data.username)
     token = create_session_token()
 
     db.query(AdminSession).filter(

@@ -30,3 +30,4 @@ certs
 __pycache__/
 
 server/uploads/
+.pytest_cache/
