@@ -12,6 +12,11 @@ PROJECTS_DIR = UPLOAD_DIR / "projects"
 PROJECTS_DIR.mkdir(parents=True, exist_ok=True)
 
 PROJECTS_URL_PREFIX = "/uploads/projects/"
+PROFILE_DIR = UPLOAD_DIR / "profile"
+PROFILE_DIR.mkdir(parents=True, exist_ok=True)
+PROFILE_URL_PREFIX = "/uploads/profile/"
+MAX_PDF_BYTES = 10 * 1024 * 1024
+
 
 MAX_UPLOAD_BYTES = 5 * 1024 * 1024
 MAX_PIXELS = 40_000_000
@@ -19,8 +24,14 @@ MAX_PIXELS = 40_000_000
 EXTENSIONS = {"JPEG": ".jpg", "PNG": ".png", "WEBP": ".webp"}
 
 
-class ImageValidationError(ValueError):
+class FileValidationError(ValueError):
+    """Plik nie przeszedł walidacji."""
+
+
+class ImageValidationError(FileValidationError):
     """Plik nie przeszedł walidacji obrazu."""
+
+
 
 
 def inspect_image(data: bytes) -> tuple[str, int, int]:
@@ -69,3 +80,24 @@ def delete_project_image(image_url: Optional[str]) -> None:
         return
 
     (PROJECTS_DIR / filename).unlink(missing_ok=True)
+
+def inspect_pdf(data: bytes) -> None:
+    if not data.startswith(b"%PDF-"):
+        raise FileValidationError("Plik nie jest prawidłowym dokumentem PDF.")
+
+
+def store_profile_file(data: bytes, extension: str) -> str:
+    filename = f"{uuid4().hex}{extension}"
+    (PROFILE_DIR / filename).write_bytes(data)
+    return f"{PROFILE_URL_PREFIX}{filename}"
+
+
+def delete_profile_file(file_url: Optional[str]) -> None:
+    if not file_url or not file_url.startswith(PROFILE_URL_PREFIX):
+        return
+
+    filename = Path(file_url[len(PROFILE_URL_PREFIX):]).name
+    if not filename:
+        return
+
+    (PROFILE_DIR / filename).unlink(missing_ok=True)
